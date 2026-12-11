@@ -18,3 +18,4 @@ local.properties
 
 # macOS metadata files created on non-HFS drives
 ._*
+.kotlin/
