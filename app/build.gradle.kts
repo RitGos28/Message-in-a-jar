@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -9,15 +8,15 @@ plugins {
 android {
     namespace = "com.ritwikg.messageinajar"
     compileSdk {
-        version = release(36)
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
         applicationId = "com.ritwikg.messageinajar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.11"
+        versionCode = 15
+        versionName = "1.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -37,11 +36,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -67,8 +63,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-    implementation("androidx.activity:activity-ktx:1.12.2")
+    implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.datastore.preferences)
+    // 16 KB page fix: Compose still pulls graphics-path 1.0.1 (built with an old NDK); force 1.1.0.
+    implementation(libs.androidx.graphics.path)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
