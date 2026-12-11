@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -33,7 +32,6 @@ class MessageInAJarApp : Application() {
         runCatching { Notifications.ensureChannels(this) }
         appScope.launch {
             runCatching { LegacyMigration.run(this@MessageInAJarApp, container.jars) }
-            runCatching { container.jars.purgeExpired(LocalDate.now()) }
             runCatching {
                 container.settings.settings
                     .distinctUntilChanged()

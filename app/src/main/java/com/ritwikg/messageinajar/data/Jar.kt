@@ -12,6 +12,7 @@ data class Jar(
     val title: String,
     val year: Int?,
     val opensOn: LocalDate,
-    val locksOn: LocalDate?,
+    /** Unused: jars stay open forever once opened. Kept so the schema doesn't change. */
+    val locksOn: LocalDate? = null,
     val createdAt: Long,
 )

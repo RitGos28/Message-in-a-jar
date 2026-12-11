@@ -17,7 +17,6 @@ class JarRepository(db: AppDatabase) {
                 title = year.toString(),
                 year = year,
                 opensOn = JarCalendar.opensOn(year),
-                locksOn = JarCalendar.locksOn(year),
                 createdAt = System.currentTimeMillis(),
             )
         )
@@ -41,8 +40,6 @@ class JarRepository(db: AppDatabase) {
         if (text.isBlank()) return
         entryDao.upsertDay(jarId, day, text, null, createdAt = createdAt, updatedAt = createdAt)
     }
-
-    suspend fun purgeExpired(today: LocalDate): Int = jars.deleteLocked(today)
 
     suspend fun hasEntryFor(day: LocalDate): Boolean = entryDao.hasPersonalEntry(day.year, day)
 }

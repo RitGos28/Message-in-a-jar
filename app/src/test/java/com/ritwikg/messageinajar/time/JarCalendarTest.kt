@@ -10,9 +10,17 @@ class JarCalendarTest {
     private fun d(y: Int, m: Int, day: Int) = LocalDate.of(y, m, day)
 
     @Test
-    fun opensAndLocks() {
+    fun opensDec21() {
         assertEquals(d(2026, 12, 21), JarCalendar.opensOn(2026))
-        assertEquals(d(2027, 1, 1), JarCalendar.locksOn(2026))
+    }
+
+    @Test
+    fun openedJarStaysOpenForever() {
+        val opens = JarCalendar.opensOn(2026)
+        assertFalse(JarCalendar.isOpen(opens, d(2026, 12, 20)))
+        assertTrue(JarCalendar.isOpen(opens, d(2026, 12, 21)))
+        assertTrue(JarCalendar.isOpen(opens, d(2027, 1, 1)))
+        assertTrue(JarCalendar.isOpen(opens, d(2040, 6, 1)))
     }
 
     @Test
@@ -34,7 +42,7 @@ class JarCalendarTest {
     }
 
     @Test
-    fun jan1IsSealedAgain() {
+    fun newYearsJarIsSealedOnJan1() {
         assertFalse(JarCalendar.isOpen(d(2027, 1, 1)))
         assertEquals(354L, JarCalendar.daysUntilOpen(d(2027, 1, 1)))
         assertEquals(1, JarCalendar.dayOfYear(d(2027, 1, 1)))

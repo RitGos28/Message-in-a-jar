@@ -13,7 +13,7 @@ class UnlockWorker(
 
     override suspend fun doWork(): Result {
         val today = LocalDate.now()
-        // A run delayed past Dec 31 (device off) should not announce an expired jar.
+        // Announce only Dec 21-31: a run delayed into January shouldn't say the jar just opened.
         val open = today.month == Month.DECEMBER && today.dayOfMonth >= 21
         if (open && Notifications.canPost(applicationContext)) {
             Notifications.showUnlock(applicationContext)
