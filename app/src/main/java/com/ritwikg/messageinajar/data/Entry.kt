@@ -16,7 +16,7 @@ import java.time.LocalDate
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index(value = ["jarId", "day"], unique = true)],
+    indices = [Index(value = ["jarId", "day"])],
 )
 data class Entry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

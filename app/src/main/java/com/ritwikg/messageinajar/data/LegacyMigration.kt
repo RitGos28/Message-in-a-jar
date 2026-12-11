@@ -35,11 +35,11 @@ object LegacyMigration {
         val zone = ZoneId.systemDefault()
         messages
             .filter { it.content.isNotBlank() }
-            .groupBy { Instant.ofEpochMilli(it.createdAt).atZone(zone).toLocalDate() }
-            .forEach { (day, sameDay) ->
-                val latest = sameDay.maxBy { it.createdAt }
+            .forEach { m ->
+                // Every message is kept, several per day included.
+                val day = Instant.ofEpochMilli(m.createdAt).atZone(zone).toLocalDate()
                 val jar = repo.personalJar(day.year)
-                repo.importDay(jar.id, day, latest.content, latest.createdAt)
+                repo.importNote(jar.id, day, m.content, m.createdAt)
             }
 
         store.edit { it.remove(KEY) }

@@ -23,22 +23,26 @@ class JarRepository(db: AppDatabase) {
         return checkNotNull(jars.personal(year))
     }
 
+    suspend fun jar(id: Long): Jar? = jars.byId(id)
+
+    /** Personal jars from years before [year], newest first. They have all opened and stay open. */
+    fun pastJars(year: Int): Flow<List<PastJar>> = jars.pastPersonal(year)
+
     fun entries(jarId: Long): Flow<List<Entry>> = entryDao.entries(jarId)
 
     fun entryCount(jarId: Long): Flow<Int> = entryDao.count(jarId)
 
-    fun entryFor(jarId: Long, day: LocalDate): Flow<Entry?> = entryDao.observe(jarId, day)
-
-    suspend fun saveDay(jarId: Long, day: LocalDate, text: String, mood: Mood?) {
+    /** Adds a note. Several a day are allowed. */
+    suspend fun addNote(jarId: Long, day: LocalDate, text: String, mood: Mood? = null) {
         if (text.isBlank()) return
         val now = System.currentTimeMillis()
-        entryDao.upsertDay(jarId, day, text, mood, createdAt = now, updatedAt = now)
+        entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = now, updatedAt = now))
     }
 
-    /** Legacy import: keeps the original timestamp. */
-    internal suspend fun importDay(jarId: Long, day: LocalDate, text: String, createdAt: Long) {
-        if (text.isBlank()) return
-        entryDao.upsertDay(jarId, day, text, null, createdAt = createdAt, updatedAt = createdAt)
+    /** Legacy import: keeps the original timestamp, and skips a message already imported (safe to re-run). */
+    internal suspend fun importNote(jarId: Long, day: LocalDate, text: String, createdAt: Long) {
+        if (text.isBlank() || entryDao.existsAt(jarId, createdAt)) return
+        entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = null, createdAt = createdAt, updatedAt = createdAt))
     }
 
     suspend fun hasEntryFor(day: LocalDate): Boolean = entryDao.hasPersonalEntry(day.year, day)
