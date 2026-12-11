@@ -19,3 +19,6 @@ local.properties
 # macOS metadata files created on non-HFS drives
 ._*
 .kotlin/
+
+# Upload keystore lives here locally; never commit it
+keystore/
