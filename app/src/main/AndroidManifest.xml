@@ -6,6 +6,7 @@
 
 
     <application
+        android:name=".MessageInAJarApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -14,9 +15,6 @@
         android:roundIcon="@mipmap/messageinajar"
         android:supportsRtl="true"
         android:theme="@style/Theme.MessageInAJar">
-        <receiver
-            android:name=".JarAlarmReceiver"
-            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
