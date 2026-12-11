@@ -15,3 +15,6 @@
 local.properties
 *.jks
 *.keystore
+
+# macOS metadata files created on non-HFS drives
+._*
