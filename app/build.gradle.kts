@@ -23,6 +23,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the Play build instead of clashing with it.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
