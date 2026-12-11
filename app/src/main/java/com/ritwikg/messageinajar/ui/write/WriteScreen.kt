@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.data.Mood
 import com.ritwikg.messageinajar.ui.moodLabel
 import java.time.format.DateTimeFormatter
@@ -44,12 +45,12 @@ fun WriteScreen(
     onSaved: () -> Unit,
     vm: WriteViewModel = viewModel(factory = WriteViewModel.Factory),
 ) {
-    // Load once per visit; survives rotation so unsaved typing isn't reset.
-    var loaded by rememberSaveable { mutableStateOf(false) }
+    // Fresh note once per visit; survives rotation so unsaved typing isn't reset.
+    var started by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (!loaded || !vm.state.value.loaded) {
-            vm.load()
-            loaded = true
+        if (!started) {
+            vm.reset()
+            started = true
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -75,11 +76,10 @@ fun WriteScreen(
             OutlinedTextField(
                 value = state.text,
                 onValueChange = vm::setText,
-                enabled = state.loaded,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 160.dp),
                 supportingText = { Text("${state.text.length}/$MAX_NOTE_LENGTH") },
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (Features.MOODS) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Mood.entries.forEach { mood ->
                     FilterChip(
                         selected = state.mood == mood,
@@ -90,8 +90,8 @@ fun WriteScreen(
             }
             Button(
                 onClick = { vm.save(onSaved) },
-                enabled = state.loaded && !state.saving && state.text.isNotBlank(),
-            ) { Text("Save") }
+                enabled = !state.saving && state.text.isNotBlank(),
+            ) { Text("Seal") }
         }
     }
 }

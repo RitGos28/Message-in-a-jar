@@ -1,5 +1,6 @@
 package com.ritwikg.messageinajar.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.data.Entry
+import com.ritwikg.messageinajar.data.PastJar
 import com.ritwikg.messageinajar.ui.moodLabel
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -41,6 +45,7 @@ fun HomeScreen(
     snackbar: SnackbarHostState,
     onWrite: () -> Unit,
     onSettings: () -> Unit,
+    onOpenPast: (Long) -> Unit,
     vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -54,7 +59,7 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text(state?.year?.toString() ?: "") },
-                actions = { TextButton(onClick = onSettings) { Text("Settings") } },
+                actions = { if (Features.SETTINGS) TextButton(onClick = onSettings) { Text("Settings") } },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -65,33 +70,39 @@ fun HomeScreen(
                 CircularProgressIndicator()
             }
         } else if (s.isOpen) {
-            OpenJar(s, onWrite, Modifier.padding(padding))
+            OpenJar(s, onWrite, onOpenPast, Modifier.padding(padding))
         } else {
-            SealedJar(s, onWrite, Modifier.padding(padding))
+            SealedJar(s, onWrite, onOpenPast, Modifier.padding(padding))
         }
     }
 }
 
 @Composable
-private fun SealedJar(s: HomeState, onWrite: () -> Unit, modifier: Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
+private fun SealedJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> Unit, modifier: Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Day ${s.dayOfYear}", style = MaterialTheme.typography.headlineMedium)
-        Text(daysText(s.daysUntilOpen), style = MaterialTheme.typography.bodyLarge)
-        Text(notesText(s.noteCount), style = MaterialTheme.typography.bodyLarge)
-        s.prompt?.let {
-            Spacer(Modifier.height(12.dp))
-            Text(it, style = MaterialTheme.typography.titleMedium)
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Day ${s.dayOfYear}", style = MaterialTheme.typography.headlineMedium)
+                Text(daysText(s.daysUntilOpen), style = MaterialTheme.typography.bodyLarge)
+                Text(notesText(s.noteCount), style = MaterialTheme.typography.bodyLarge)
+                s.prompt?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(it, style = MaterialTheme.typography.titleMedium)
+                }
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onWrite) { Text("Write") }
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = onWrite) { Text(if (s.hasToday) "Edit today" else "Write today") }
+        pastJars(s.pastJars, onOpenPast)
     }
 }
 
 @Composable
-private fun OpenJar(s: HomeState, onWrite: () -> Unit, modifier: Modifier) {
+private fun OpenJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> Unit, modifier: Modifier) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(24.dp),
@@ -102,20 +113,34 @@ private fun OpenJar(s: HomeState, onWrite: () -> Unit, modifier: Modifier) {
                 Text("Open", style = MaterialTheme.typography.headlineMedium)
                 Text(notesText(s.noteCount), style = MaterialTheme.typography.bodyLarge)
                 s.prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-                Button(onClick = onWrite) { Text(if (s.hasToday) "Edit today" else "Write today") }
+                Button(onClick = onWrite) { Text("Write") }
             }
         }
         items(s.revealed, key = { it.id }) { entry ->
             HorizontalDivider()
             EntryRow(entry)
         }
+        pastJars(s.pastJars, onOpenPast)
+    }
+}
+
+private fun LazyListScope.pastJars(past: List<PastJar>, onOpen: (Long) -> Unit) {
+    if (past.isEmpty()) return
+    item { Spacer(Modifier.height(24.dp)) }
+    items(past, key = { "past-${it.id}" }) { jar ->
+        HorizontalDivider()
+        Text(
+            "${jar.year} · ${notesText(jar.noteCount)}",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.fillMaxWidth().clickable { onOpen(jar.id) }.padding(vertical = 16.dp),
+        )
     }
 }
 
 private val dateFormat: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
 @Composable
-private fun EntryRow(entry: Entry) {
+internal fun EntryRow(entry: Entry) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val mood = entry.mood?.let { " · ${moodLabel(it)}" } ?: ""
         Text(entry.day.format(dateFormat) + mood, style = MaterialTheme.typography.labelLarge)
@@ -125,4 +150,4 @@ private fun EntryRow(entry: Entry) {
 
 private fun daysText(days: Long): String = if (days == 1L) "Opens in 1 day" else "Opens in $days days"
 
-private fun notesText(count: Int): String = if (count == 1) "1 note" else "$count notes"
+internal fun notesText(count: Int): String = if (count == 1) "1 note" else "$count notes"

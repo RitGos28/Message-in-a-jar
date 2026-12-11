@@ -11,7 +11,6 @@ import com.ritwikg.messageinajar.data.Mood
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -20,31 +19,20 @@ const val MAX_NOTE_LENGTH = 500
 
 data class WriteState(
     val day: LocalDate,
-    val jarId: Long? = null,
     val text: String = "",
     val mood: Mood? = null,
     val saving: Boolean = false,
-) {
-    val loaded: Boolean get() = jarId != null
-}
+)
 
+/** Each visit writes a new note; several a day are allowed. */
 class WriteViewModel(private val jars: JarRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(WriteState(LocalDate.now()))
     val state: StateFlow<WriteState> = _state.asStateFlow()
 
-    /** Reloads today's note. Called each time the Write screen is entered. */
-    fun load() {
-        val today = LocalDate.now()
-        _state.value = WriteState(today)
-        viewModelScope.launch {
-            val jar = jars.personalJar(today.year)
-            val existing = jars.entryFor(jar.id, today).first()
-            _state.update {
-                if (it.day != today || it.loaded) it
-                else it.copy(jarId = jar.id, text = existing?.text ?: it.text, mood = existing?.mood ?: it.mood)
-            }
-        }
+    /** Starts a fresh note. Called each time the Write screen is entered. */
+    fun reset() {
+        _state.value = WriteState(LocalDate.now())
     }
 
     fun setText(text: String) = _state.update { it.copy(text = text.take(MAX_NOTE_LENGTH)) }
@@ -53,12 +41,13 @@ class WriteViewModel(private val jars: JarRepository) : ViewModel() {
 
     fun save(onSaved: () -> Unit) {
         val s = _state.value
-        val jarId = s.jarId ?: return
         if (s.saving || s.text.isBlank()) return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             try {
-                jars.saveDay(jarId, s.day, s.text.trim(), s.mood)
+                val jar = jars.personalJar(s.day.year)
+                jars.addNote(jar.id, s.day, s.text.trim(), s.mood)
+                _state.value = WriteState(LocalDate.now())
                 onSaved()
             } finally {
                 _state.update { it.copy(saving = false) }

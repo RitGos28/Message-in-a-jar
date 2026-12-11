@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ritwikg.messageinajar.MessageInAJarApp
+import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.data.Entry
+import com.ritwikg.messageinajar.data.PastJar
 import com.ritwikg.messageinajar.data.JarRepository
 import com.ritwikg.messageinajar.settings.SettingsRepository
 import com.ritwikg.messageinajar.time.JarCalendar
@@ -30,6 +32,7 @@ data class HomeState(
     val noteCount: Int,
     val hasToday: Boolean,
     val prompt: String?,
+    val pastJars: List<PastJar>,
     /** Only populated while the jar is open. Never exposed while sealed. */
     val revealed: List<Entry>,
 )
@@ -46,7 +49,7 @@ class HomeViewModel(
         .flatMapLatest { day ->
             flow { emit(jars.personalJar(day.year)) }
                 .flatMapLatest { jar ->
-                    combine(jars.entries(jar.id), settings.settings) { entries, s ->
+                    combine(jars.entries(jar.id), settings.settings, jars.pastJars(day.year)) { entries, s, past ->
                         val open = JarCalendar.isOpen(day)
                         HomeState(
                             today = day,
@@ -56,7 +59,8 @@ class HomeViewModel(
                             daysUntilOpen = JarCalendar.daysUntilOpen(day),
                             noteCount = entries.size,
                             hasToday = entries.any { it.day == day },
-                            prompt = if (s.dailyPrompts) Prompts.forDay(day) else null,
+                            prompt = if (Features.PROMPTS && s.dailyPrompts) Prompts.forDay(day) else null,
+                            pastJars = past,
                             revealed = if (open) entries else emptyList(),
                         )
                     }
