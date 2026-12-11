@@ -27,7 +27,7 @@ main { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, mi
 .num { color: var(--muted); font-variant-numeric: tabular-nums; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.chip.opus { border-color: #B98A2E; color: #B98A2E; }
+.chip.top { border-color: #B98A2E; color: #B98A2E; }
 .concept { color: var(--muted); font-size: 12.5px; margin: 0; display: none; }
 .notes .concept { display: block; }
 .heart { position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; color: var(--line); }
@@ -41,7 +41,7 @@ footer button { border: 1px solid var(--line); background: var(--page); color: v
 <header>
   <h1>Icons · 75</h1>
   <div class="seg" role="group" aria-label="Show" id="filter">
-    <button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="kept">Kept</button><button aria-pressed="false" data-v="new">New</button><button aria-pressed="false" data-v="opus">Opus picks</button><button aria-pressed="false" data-v="mine">Mine</button>
+    <button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="kept">Kept</button><button aria-pressed="false" data-v="new">New</button><button aria-pressed="false" data-v="top">Top picks</button><button aria-pressed="false" data-v="mine">Mine</button>
   </div>
   <div class="seg" role="group" aria-label="Mask" id="mask">
     <button aria-pressed="true" data-v="squircle">Squircle</button><button aria-pressed="false" data-v="circle">Circle</button>
@@ -61,7 +61,7 @@ footer button { border: 1px solid var(--line); background: var(--page); color: v
 <script src="icons-b.js"></script>
 <script>
 const ICONS = [...ICONS_A, ...ICONS_B];
-const OPUS = [41, 57, 52, 60, 29];
+const TOP = [41, 57, 52, 60, 29];
 const KEY = 'jar-icon-picks';
 let picks = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
 const grid = document.getElementById('grid');
@@ -74,7 +74,7 @@ grid.innerHTML = ICONS.map((ic) => `
     <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.6 1.1 4.5 2.6C11.9 6.1 13.5 5 15.5 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z"/></svg>
     <div class="art">${svg(ic, 112, 'big', 'a')}${svg(ic, 48, '', 'b')}${svg(ic, 24, '', 'c')}</div>
     <div class="meta"><span class="name">${ic.name}</span><span class="num">#${ic.n}</span></div>
-    <div class="chips"><span class="chip">${ic.tag}</span>${OPUS.includes(ic.n) ? '<span class="chip opus">Opus pick</span>' : ''}</div>
+    <div class="chips"><span class="chip">${ic.tag}</span>${TOP.includes(ic.n) ? '<span class="chip top">Top pick</span>' : ''}</div>
     <p class="concept">${ic.concept}</p>
   </button>`).join('');
 
@@ -90,7 +90,7 @@ let filter = 'all';
 function applyFilter() {
   grid.querySelectorAll('.card').forEach((c) => {
     const n = +c.dataset.n;
-    const show = filter === 'all' || c.dataset.tag === filter || (filter === 'opus' && OPUS.includes(n)) || (filter === 'mine' && picks.has(n));
+    const show = filter === 'all' || c.dataset.tag === filter || (filter === 'top' && TOP.includes(n)) || (filter === 'mine' && picks.has(n));
     c.style.display = show ? '' : 'none';
   });
 }

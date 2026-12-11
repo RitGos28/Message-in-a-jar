@@ -1,4 +1,4 @@
-// Icons 41–75 (new in the Opus round).
+// Icons 41–75 (second round).
 const ICONS_B = [
 { n: 41, name: 'Shadow Knows', tag: 'new', concept: 'A plain note stands upright; its shadow is a jar.', svg: () =>
   bg('#F2E6D0') + `<path d="${jarD(52, 42, 22, 34)}" fill="#2B2B3A" opacity=".33" transform="translate(52 76) scale(1 .5) rotate(90) translate(-52 -76)"/>` +
