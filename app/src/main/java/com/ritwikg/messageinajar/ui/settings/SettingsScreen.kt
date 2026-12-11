@@ -1,5 +1,7 @@
 package com.ritwikg.messageinajar.ui.settings
 
+import com.ritwikg.messageinajar.bestEffort
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -132,10 +134,9 @@ fun SettingsScreen(
                 if (on) turnOnWithPermission(PendingToggle.DailyReminder) else vm.setDailyReminder(false)
             })
             ListItem(
-                headlineContent = { Text("Reminder time") },
                 trailingContent = { Text(formatMinuteOfDay(s.reminderMinuteOfDay)) },
                 modifier = Modifier.clickable { showTimePicker = true },
-            )
+            ) { Text("Reminder time") }
             SwitchRow("Daily prompts", s.dailyPrompts, vm::setDailyPrompts)
             SwitchRow("Bottle alerts", s.bottleAlerts, { on ->
                 if (on) turnOnWithPermission(PendingToggle.BottleAlerts) else vm.setBottleAlerts(false)
@@ -164,7 +165,6 @@ private fun SwitchRow(
     supporting: String? = null,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
         supportingContent = if (supporting != null) {
             { Text(supporting) }
         } else {
@@ -172,7 +172,7 @@ private fun SwitchRow(
         },
         trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
         modifier = Modifier.clickable { onCheckedChange(!checked) },
-    )
+    ) { Text(title) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,5 +207,5 @@ private fun openNotificationSettings(context: Context) {
     val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(intent) }
+    bestEffort("open notification settings") { context.startActivity(intent) }
 }

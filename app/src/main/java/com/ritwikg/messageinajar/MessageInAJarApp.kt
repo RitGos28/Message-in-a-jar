@@ -29,13 +29,13 @@ class MessageInAJarApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        runCatching { Notifications.ensureChannels(this) }
+        bestEffort("notification channels") { Notifications.ensureChannels(this) }
         appScope.launch {
-            runCatching { LegacyMigration.run(this@MessageInAJarApp, container.jars) }
-            runCatching {
+            bestEffort("1.9 migration") { LegacyMigration.run(this@MessageInAJarApp, container.jars) }
+            bestEffort("settings watcher") {
                 container.settings.settings
                     .distinctUntilChanged()
-                    .collect { s -> runCatching { Scheduler.apply(this@MessageInAJarApp, s) } }
+                    .collect { s -> bestEffort("scheduler") { Scheduler.apply(this@MessageInAJarApp, s) } }
             }
         }
     }

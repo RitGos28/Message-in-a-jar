@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-"Message in a Jar" — a single-module Android app (Jetpack Compose, Kotlin). Package: `com.ritwikg.messageinajar`. minSdk 26, target/compileSdk 36.
+"Message in a Jar" — a single-module Android app (Jetpack Compose, Kotlin). Package: `com.ritwikg.messageinajar`. minSdk 26, targetSdk 36, compileSdk 37.2 (`release(37) { minorApiLevel = 2 }`).
 
 Three jar types (`JarType`): **PERSONAL** (one jar per calendar year, several notes a day (mood optional, hidden for now); sealed until Dec 21, then open and kept forever; Jan 1 starts a new sealed jar), **SHARED** and **OCEAN** (planned; need the backend — see `TODO.md`). The app is deliberately simple. The UI is being redesigned from the owner's sketches: keep in-app copy to a few words, no explanatory helper text.
 
@@ -19,7 +19,7 @@ Three jar types (`JarType`): **PERSONAL** (one jar per calendar year, several no
 ./gradlew lint                   # Android lint
 ```
 
-Gradle needs JDK 17–21 (AGP 8.13 / Gradle 8.13; JDK 25 is too new) and an Android SDK, found via `sdk.dir` in `local.properties` (gitignored) or `ANDROID_HOME`.
+Gradle needs JDK 17+ (AGP 9.5 / Gradle 9.9; this Mac uses Homebrew JDK 21) and an Android SDK, found via `sdk.dir` in `local.properties` (gitignored) or `ANDROID_HOME`.
 
 On an ExFAT drive, macOS creates `._*` files that break resource parsing: set `build.root=/some/local/path` in `local.properties` to move all build output off the drive (the APK then lands under that path, not `app/build`).
 
@@ -50,6 +50,8 @@ Under `app/src/main/java/com/ritwikg/messageinajar/`:
 
 ## Gotchas
 
-- All dependencies go through `gradle/libs.versions.toml`. Room uses KSP; the KSP version must match the Kotlin version (`2.0.21-1.0.28` ↔ Kotlin `2.0.21`) — bump them together.
+- All dependencies go through `gradle/libs.versions.toml`. AGP 9 has Kotlin built in: there is no `org.jetbrains.kotlin.android` plugin and no `kotlinOptions` block (applying it fails). Room uses KSP2 (`2.3.x`), which is no longer tied to the Kotlin version.
+- `graphics-path` is pinned to 1.1.0 on purpose: Compose still pulls 1.0.1, built with an old NDK, which Play flags as a 16 KB page-size crash risk. DataStore must stay ≥ 1.3.0 for the same reason.
+- Kotlin 2.5 warns on unused `runCatching` results: use `bestEffort("what") { }` for fire-and-forget calls (it rethrows coroutine cancellation).
 - The manifest references `@mipmap/messageinajar` as the app icon; the PNG currently only exists in `mipmap-hdpi` (plus stray copies in `res/drawable` and directly under `res/` — the latter is not a valid resource location). Icons are being redesigned.
-- Room schema is version 1 with `exportSchema = false`; any entity change after release needs a migration.
+- Room schema is version 2 with `exportSchema = false` and shipped in 1.10: any entity change now needs a real migration.
