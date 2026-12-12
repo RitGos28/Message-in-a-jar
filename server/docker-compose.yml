@@ -5,8 +5,12 @@ services:
   api:
     build: .
     restart: unless-stopped
+    # Same owner as ./data on the host, so the database stays readable and backed up by the host user.
+    user: "1000:1000"
     ports:
-      - "<server-tailscale-ip>:8097:8000"   # Tailscale address only, not the LAN or the internet
+      # IPv4 only (the ISP box passes inbound IPv6). Not bound to the Tailscale IP: Docker can start
+      # before Tailscale on boot, and the bind would fail. Everything stored is encrypted anyway.
+      - "0.0.0.0:8097:8000"
     volumes:
       - ./data:/data
     mem_limit: 256m
