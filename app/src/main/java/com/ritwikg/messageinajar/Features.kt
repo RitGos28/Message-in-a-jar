@@ -5,4 +5,5 @@ object Features {
     const val MOODS = true       // 1.11
     const val PROMPTS = true     // 1.13
     const val SETTINGS = true    // 1.13
+    const val BACKUP = true      // 1.14
 }

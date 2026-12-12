@@ -7,6 +7,7 @@ import com.ritwikg.messageinajar.data.JarRepository
 import com.ritwikg.messageinajar.data.LegacyMigration
 import com.ritwikg.messageinajar.notify.Notifications
 import com.ritwikg.messageinajar.notify.Scheduler
+import com.ritwikg.messageinajar.backup.BackupManager
 import com.ritwikg.messageinajar.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ class AppContainer(context: Context) {
     val db: AppDatabase by lazy { AppDatabase.get(appContext) }
     val jars: JarRepository by lazy { JarRepository(db) }
     val settings: SettingsRepository by lazy { SettingsRepository(appContext) }
+    val backup: BackupManager by lazy { BackupManager(appContext, jars) }
 }
 
 class MessageInAJarApp : Application() {

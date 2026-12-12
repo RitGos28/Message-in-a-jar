@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,6 +21,7 @@ android {
         versionName = "1.13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "BACKUP_URL", "\"https://messageinajar.etimio.com\"")
     }
 
     buildTypes {
@@ -26,6 +29,8 @@ android {
             // Installs next to the Play build instead of clashing with it.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Optional `backup.url=http://10.0.2.2:8097` in local.properties: a server on this Mac, for the emulator.
+            localBackupUrl()?.let { buildConfigField("String", "BACKUP_URL", "\"$it\"") }
         }
         release {
             isMinifyEnabled = false
@@ -41,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -68,6 +74,7 @@ dependencies {
     // 16 KB page fix: Compose still pulls graphics-path 1.0.1 (built with an old NDK); force 1.1.0.
     implementation(libs.androidx.graphics.path)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.play.services.blockstore)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
@@ -75,4 +82,9 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+}
+fun localBackupUrl(): String? {
+    val file = rootProject.file("local.properties")
+    if (!file.exists()) return null
+    return Properties().apply { file.inputStream().use { load(it) } }.getProperty("backup.url")
 }
