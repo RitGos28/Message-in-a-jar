@@ -39,11 +39,26 @@ class JarRepository(db: AppDatabase) {
         entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = now, updatedAt = now))
     }
 
-    /** Legacy import: keeps the original timestamp, and skips a message already imported (safe to re-run). */
-    internal suspend fun importNote(jarId: Long, day: LocalDate, text: String, createdAt: Long) {
-        if (text.isBlank() || entryDao.existsAt(jarId, createdAt)) return
-        entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = null, createdAt = createdAt, updatedAt = createdAt))
+    /**
+     * Import (1.9 data, backups, restores): keeps the original timestamps and skips a note
+     * already present at the same moment in the same jar, so it is safe to re-run.
+     * Returns true if the note was added.
+     */
+    internal suspend fun importNote(
+        jarId: Long,
+        day: LocalDate,
+        text: String,
+        createdAt: Long,
+        mood: Mood? = null,
+        updatedAt: Long = createdAt,
+    ): Boolean {
+        if (text.isBlank() || entryDao.existsAt(jarId, createdAt)) return false
+        entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = createdAt, updatedAt = updatedAt))
+        return true
     }
+
+    /** Every personal note, oldest first. Used for backups. */
+    suspend fun allPersonalNotes(): List<Entry> = entryDao.allPersonal()
 
     suspend fun hasEntryFor(day: LocalDate): Boolean = entryDao.hasPersonalEntry(day.year, day)
 }

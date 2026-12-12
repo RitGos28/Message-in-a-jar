@@ -23,6 +23,12 @@ interface EntryDao {
     @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE jarId = :jarId AND createdAt = :createdAt)")
     suspend fun existsAt(jarId: Long, createdAt: Long): Boolean
 
+    @Query(
+        "SELECT e.* FROM entries e JOIN jars j ON e.jarId = j.id " +
+            "WHERE j.type = 'PERSONAL' ORDER BY e.day ASC, e.createdAt ASC"
+    )
+    suspend fun allPersonal(): List<Entry>
+
     @Insert
     suspend fun insert(entry: Entry): Long
 }
