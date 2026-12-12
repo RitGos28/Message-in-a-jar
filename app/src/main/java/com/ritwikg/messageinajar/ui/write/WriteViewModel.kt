@@ -5,9 +5,17 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.MessageInAJarApp
 import com.ritwikg.messageinajar.data.JarRepository
 import com.ritwikg.messageinajar.data.Mood
+import com.ritwikg.messageinajar.settings.SettingsRepository
+import com.ritwikg.messageinajar.ui.Prompts
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,10 +33,19 @@ data class WriteState(
 )
 
 /** Each visit writes a new note; several a day are allowed. */
-class WriteViewModel(private val jars: JarRepository) : ViewModel() {
+class WriteViewModel(
+    private val jars: JarRepository,
+    settings: SettingsRepository,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(WriteState(LocalDate.now()))
     val state: StateFlow<WriteState> = _state.asStateFlow()
+
+    /** Today's prompt, the same one Home shows; null when prompts are off. */
+    val prompt: StateFlow<String?> =
+        combine(_state.map { it.day }.distinctUntilChanged(), settings.settings) { day, s ->
+            if (Features.PROMPTS && s.dailyPrompts) Prompts.forDay(day) else null
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Starts a fresh note. Called each time the Write screen is entered. */
     fun reset() {
@@ -59,7 +76,7 @@ class WriteViewModel(private val jars: JarRepository) : ViewModel() {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as MessageInAJarApp
-                WriteViewModel(app.container.jars)
+                WriteViewModel(app.container.jars, app.container.settings)
             }
         }
     }

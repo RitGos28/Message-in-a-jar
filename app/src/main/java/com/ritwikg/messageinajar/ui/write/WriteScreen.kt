@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -54,6 +55,7 @@ fun WriteScreen(
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    val prompt by vm.prompt.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -73,6 +75,7 @@ fun WriteScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
             OutlinedTextField(
                 value = state.text,
                 onValueChange = vm::setText,
