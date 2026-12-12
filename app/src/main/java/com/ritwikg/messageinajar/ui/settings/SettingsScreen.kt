@@ -50,11 +50,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private const val SYNC_NOTE =
-    "Photo backup not available to individual jars, only to jars with multiple people, with a cap of 2 GB per user."
-
 /** Which toggle is waiting on the notification permission result. */
-private enum class PendingToggle { DailyReminder, BottleAlerts }
+private enum class PendingToggle { DailyReminder }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +68,6 @@ fun SettingsScreen(
 
     fun enable(toggle: PendingToggle) = when (toggle) {
         PendingToggle.DailyReminder -> vm.setDailyReminder(true)
-        PendingToggle.BottleAlerts -> vm.setBottleAlerts(true)
     }
 
     fun showNotificationsOff() {
@@ -129,19 +125,17 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            SwitchRow("Sync to cloud", s.syncToCloud, vm::setSyncToCloud, supporting = SYNC_NOTE)
             SwitchRow("Daily reminder", s.dailyReminder, { on ->
                 if (on) turnOnWithPermission(PendingToggle.DailyReminder) else vm.setDailyReminder(false)
             })
-            ListItem(
-                trailingContent = { Text(formatMinuteOfDay(s.reminderMinuteOfDay)) },
-                modifier = Modifier.clickable { showTimePicker = true },
-            ) { Text("Reminder time") }
+            if (s.dailyReminder) {
+                ListItem(
+                    trailingContent = { Text(formatMinuteOfDay(s.reminderMinuteOfDay)) },
+                    modifier = Modifier.clickable { showTimePicker = true },
+                ) { Text("Reminder time") }
+            }
             SwitchRow("Daily prompts", s.dailyPrompts, vm::setDailyPrompts)
-            SwitchRow("Bottle alerts", s.bottleAlerts, { on ->
-                if (on) turnOnWithPermission(PendingToggle.BottleAlerts) else vm.setBottleAlerts(false)
-            })
-            SwitchRow("App lock", s.appLock, vm::setAppLock)
+            // Sync, bottle alerts and app lock come back with the backend.
         }
 
         if (showTimePicker) {
@@ -162,14 +156,8 @@ private fun SwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    supporting: String? = null,
 ) {
     ListItem(
-        supportingContent = if (supporting != null) {
-            { Text(supporting) }
-        } else {
-            null
-        },
         trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
         modifier = Modifier.clickable { onCheckedChange(!checked) },
     ) { Text(title) }

@@ -22,12 +22,9 @@ class SettingsViewModel(private val repo: SettingsRepository) : ViewModel() {
         viewModelScope.launch { repo.update(transform) }
     }
 
-    fun setSyncToCloud(on: Boolean) = update { it.copy(syncToCloud = on) }
     fun setDailyReminder(on: Boolean) = update { it.copy(dailyReminder = on) }
     fun setReminderMinuteOfDay(minute: Int) = update { it.copy(reminderMinuteOfDay = minute) }
     fun setDailyPrompts(on: Boolean) = update { it.copy(dailyPrompts = on) }
-    fun setBottleAlerts(on: Boolean) = update { it.copy(bottleAlerts = on) }
-    fun setAppLock(on: Boolean) = update { it.copy(appLock = on) }
 
     companion object {
         val Factory = viewModelFactory {
