@@ -1,5 +1,14 @@
 package com.ritwikg.messageinajar.ui
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import com.ritwikg.messageinajar.Features
+import com.ritwikg.messageinajar.MessageInAJarApp
+import com.ritwikg.messageinajar.ui.settings.BackupViewModel
+import kotlinx.coroutines.CancellationException
 import android.Manifest
 import android.content.Context
 import android.os.Build
@@ -27,6 +36,7 @@ enum class Screen { Home, Write, Settings, Past }
 
 private const val PREFS = "ui"
 private const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
+private const val KEY_OFFERED_RESTORE = "offered_restore"
 
 @Composable
 fun AppRoot() {
@@ -44,6 +54,45 @@ fun AppRoot() {
         if (prefs.getBoolean(KEY_ASKED_NOTIFICATIONS, false)) return
         prefs.edit().putBoolean(KEY_ASKED_NOTIFICATIONS, true).apply()
         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    // New phone set up from the old one: Block Store brought the recovery code along. Offer once.
+    var previousCode by remember { mutableStateOf<ByteArray?>(null) }
+    var restoring by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!Features.BACKUP) return@LaunchedEffect
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_OFFERED_RESTORE, false)) return@LaunchedEffect
+        val backup = (context.applicationContext as MessageInAJarApp).container.backup
+        previousCode = backup.codeFromPreviousPhone()
+        prefs.edit().putBoolean(KEY_OFFERED_RESTORE, true).apply()
+    }
+    previousCode?.let { code ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Restore your notes?") },
+            text = { Text("Found a backup from your other phone.") },
+            confirmButton = {
+                if (restoring) CircularProgressIndicator() else TextButton(onClick = {
+                    restoring = true
+                    scope.launch {
+                        val backup = (context.applicationContext as MessageInAJarApp).container.backup
+                        val msg = try {
+                            val added = backup.restore(code)
+                            if (added == 1) "Restored 1 note" else "Restored $added notes"
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            BackupViewModel.message(e)
+                        }
+                        restoring = false
+                        previousCode = null
+                        snackbar.showSnackbar(msg)
+                    }
+                }) { Text("Restore") }
+            },
+            dismissButton = { if (!restoring) TextButton(onClick = { previousCode = null }) { Text("Not now") } },
+        )
     }
 
     BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }
