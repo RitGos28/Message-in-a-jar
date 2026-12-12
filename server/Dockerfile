@@ -1,0 +1,11 @@
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MIAJ_DB=/data/miaj.db
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py snapshot.py ./
+RUN useradd --uid 10001 --no-create-home miaj && mkdir /data && chown miaj /data
+USER miaj
+EXPOSE 8000
+# One worker: rate limits live in memory and SQLite has one writer anyway.
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers"]

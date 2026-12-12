@@ -1,0 +1,20 @@
+# Runs on <server-host>. Reached only through the Cloudflare tunnel on <tunnel-host>:
+#   messageinajar.etimio.com -> http://<server-tailscale-ip>:8097 (<server-host> over Tailscale)
+name: messageinajar
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "<server-tailscale-ip>:8097:8000"   # Tailscale address only, not the LAN or the internet
+    volumes:
+      - ./data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
