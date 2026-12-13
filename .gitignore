@@ -22,3 +22,7 @@ local.properties
 
 # Upload keystore lives here locally; never commit it
 keystore/
+
+# Private notes (policy drafts, Data safety, tester feedback): never commit
+docs/
+TODO.md
