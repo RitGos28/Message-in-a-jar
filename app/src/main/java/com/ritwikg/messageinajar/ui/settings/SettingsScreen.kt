@@ -1,12 +1,15 @@
 package com.ritwikg.messageinajar.ui.settings
 
+import com.ritwikg.messageinajar.BuildConfig
 import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.bestEffort
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -141,6 +144,14 @@ fun SettingsScreen(
                 HorizontalDivider()
                 BackupSection(say = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
             }
+            if (Features.FEEDBACK) {
+                HorizontalDivider()
+                ListItem(
+                    modifier = Modifier.clickable {
+                        if (!sendFeedback(context)) scope.launch { snackbar.showSnackbar("No email app") }
+                    },
+                ) { Text("Feedback") }
+            }
             // Bottle alerts and app lock come back with shared jars and the redesign.
         }
 
@@ -196,6 +207,20 @@ private val timeFormat: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(Fo
 
 private fun formatMinuteOfDay(minute: Int): String =
     LocalTime.of((minute / 60).coerceIn(0, 23), (minute % 60).coerceIn(0, 59)).format(timeFormat)
+
+private const val FEEDBACK_EMAIL = "ritwik@ritwikgossain.com"
+
+/** Opens a draft in the user's email app; false if there is none. */
+private fun sendFeedback(context: Context): Boolean {
+    val subject = "Giara ${BuildConfig.VERSION_NAME} feedback"
+    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL?subject=${Uri.encode(subject)}"))
+    return try {
+        context.startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
+    }
+}
 
 private fun openNotificationSettings(context: Context) {
     val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
