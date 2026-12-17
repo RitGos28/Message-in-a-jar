@@ -24,6 +24,10 @@ Nightly copy: `snapshot.py` writes a consistent copy of `data/miaj.db`; copy tha
 
 `policy.html` is served at `/docs/policy` and `delete.html` (account deletion requests) at `/docs/delete`. A stopgap until it moves to static hosting.
 
+## Inactive accounts
+
+Accounts with no authenticated request for five years are deleted with their backups (checked daily via `/health`). Shared-jar data, once it exists, is excluded.
+
 ## API
 
 All binary values are base64url without padding. `{id}` is 16 chars of `a-z2-7`, derived on the phone.

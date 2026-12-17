@@ -31,6 +31,9 @@ from pydantic import BaseModel, Field
 DB_PATH = os.environ.get("MIAJ_DB", "/data/miaj.db")
 MAX_BACKUP_BYTES = int(os.environ.get("MIAJ_MAX_BACKUP_BYTES", 8 * 1024 * 1024))
 ID_RE = re.compile(r"^[a-z2-7]{16}$")
+# An account no phone has signed in to for this long is deleted, with its backup.
+# Covers personal backups only: data for shared jars, once it exists, must not be purged by this.
+INACTIVE_AFTER_S = 5 * 365 * 86400 + 86400  # five years, allowing for a leap day
 
 app = FastAPI(title="Message in a Jar backup", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -66,6 +69,12 @@ def db() -> sqlite3.Connection:
             );
             """
         )
+        if "last_seen" not in [r[1] for r in conn.execute("PRAGMA table_info(accounts)")]:
+            conn.execute("ALTER TABLE accounts ADD COLUMN last_seen INTEGER")
+            conn.execute(
+                "UPDATE accounts SET last_seen = MAX(created_at, "
+                "COALESCE((SELECT updated_at FROM backups WHERE backups.id = accounts.id), 0))"
+            )
         _local.conn, _local.path = conn, DB_PATH
     return conn
 
@@ -80,6 +89,16 @@ def tx():
     except BaseException:
         conn.execute("ROLLBACK")
         raise
+
+
+def touch(account_id: str) -> None:
+    db().execute("UPDATE accounts SET last_seen = ? WHERE id = ?", (int(time.time()), account_id))
+
+
+def purge_inactive() -> int:
+    with tx() as conn:
+        cutoff = int(time.time()) - INACTIVE_AFTER_S
+        return conn.execute("DELETE FROM accounts WHERE COALESCE(last_seen, created_at) < ?", (cutoff,)).rowcount
 
 
 # ---------- helpers ----------
@@ -146,6 +165,7 @@ def require_auth(account_id: str, authorization: str | None) -> None:
     # Same answer for "no account" and "wrong key".
     if row is None or not hmac.compare_digest(row[0], sha256(key)):
         raise HTTPException(401, "auth")
+    touch(account_id)
 
 
 # ---------- API ----------
@@ -166,9 +186,17 @@ class PasswordLogin(BaseModel):
     auth: str
 
 
+_next_purge = 0.0
+
+
 @app.get("/health")
 def health():
+    # The container's healthcheck calls this every 30s, so it doubles as the daily timer.
+    global _next_purge
     db().execute("SELECT 1")
+    if time.monotonic() >= _next_purge:
+        _next_purge = time.monotonic() + 86400
+        purge_inactive()
     return {"ok": True}
 
 
@@ -191,8 +219,8 @@ def create_account(body: NewAccount, request: Request):
         if conn.execute("SELECT 1 FROM accounts WHERE id = ?", (body.id,)).fetchone():
             raise HTTPException(409, "exists")
         conn.execute(
-            "INSERT INTO accounts (id, auth_hash, created_at) VALUES (?, ?, ?)",
-            (body.id, sha256(key), int(time.time())),
+            "INSERT INTO accounts (id, auth_hash, created_at, last_seen) VALUES (?, ?, ?, ?)",
+            (body.id, sha256(key), int(time.time()), int(time.time())),
         )
     return {"id": body.id}
 
@@ -292,4 +320,5 @@ def password_login(account_id: str, body: PasswordLogin, request: Request):
     row = db().execute("SELECT pw_auth_hash, pw_wrapped FROM accounts WHERE id = ?", (account_id,)).fetchone()
     if row is None or row[0] is None or not hmac.compare_digest(row[0], sha256(auth)):
         raise HTTPException(401, "auth")
+    touch(account_id)
     return {"wrapped": b64e(row[1])}

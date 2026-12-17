@@ -144,3 +144,41 @@ def test_privacy_policy_page():
     res = TestClient(server.app).get("/docs/delete")
     assert res.status_code == 200
     assert "account ID" in res.text
+
+
+def test_inactive_accounts_are_purged(client, account):
+    import time
+
+    aid, h = account
+    client.put(f"/v1/accounts/{aid}/backup", headers=h, content=b"blob")
+
+    def age(seconds):
+        server.db().execute("UPDATE accounts SET last_seen = ? WHERE id = ?", (int(time.time()) - seconds, aid))
+
+    age(server.INACTIVE_AFTER_S - 3600)
+    assert server.purge_inactive() == 0
+    # Signing in resets the clock.
+    age(server.INACTIVE_AFTER_S + 3600)
+    assert client.get(f"/v1/accounts/{aid}/backup", headers=h).status_code == 200
+    assert server.purge_inactive() == 0
+    age(server.INACTIVE_AFTER_S + 3600)
+    assert server.purge_inactive() == 1
+    assert server.db().execute("SELECT COUNT(*) FROM backups").fetchone()[0] == 0
+
+
+def test_old_database_gains_last_seen(tmp_path, monkeypatch):
+    import sqlite3
+
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    old.executescript(
+        "CREATE TABLE accounts (id TEXT PRIMARY KEY, auth_hash BLOB NOT NULL, created_at INTEGER NOT NULL, "
+        "pw_salt BLOB, pw_iterations INTEGER, pw_auth_hash BLOB, pw_wrapped BLOB);"
+        "CREATE TABLE backups (id TEXT PRIMARY KEY, version INTEGER NOT NULL, data BLOB NOT NULL, updated_at INTEGER NOT NULL);"
+        "INSERT INTO accounts (id, auth_hash, created_at) VALUES ('a', x'00', 100);"
+        "INSERT INTO backups VALUES ('a', 1, x'00', 200);"
+    )
+    old.commit()
+    old.close()
+    monkeypatch.setattr(server, "DB_PATH", path)
+    assert server.db().execute("SELECT last_seen FROM accounts").fetchone()[0] == 200
