@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.data.Entry
 import com.ritwikg.messageinajar.data.PastJar
+import com.ritwikg.messageinajar.ui.memory.MemoryButton
 import com.ritwikg.messageinajar.ui.moodLabel
 import com.ritwikg.messageinajar.ui.reveal.Reveal
 import com.ritwikg.messageinajar.ui.reveal.rememberReveal
@@ -125,6 +126,7 @@ private fun OpenJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> Uni
         if (ritual) {
             item { Reveal(s.revealed, markOpened) }
         } else {
+            if (Features.SHAKE) item { MemoryButton(s.revealed) }
             items(s.revealed, key = { it.id }) { entry ->
                 HorizontalDivider()
                 EntryRow(entry)

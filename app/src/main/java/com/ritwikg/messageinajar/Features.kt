@@ -12,4 +12,5 @@ object Features {
     const val STREAK = true      // 1.17
     const val REVEAL = true // 1.18
     const val BADGES = true // 1.19
+    const val SHAKE = true // 1.20
 }

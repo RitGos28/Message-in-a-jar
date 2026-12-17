@@ -21,10 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.MessageInAJarApp
 import com.ritwikg.messageinajar.data.Jar
 import com.ritwikg.messageinajar.time.JarCalendar
 import com.ritwikg.messageinajar.ui.home.EntryRow
+import com.ritwikg.messageinajar.ui.memory.MemoryButton
 import com.ritwikg.messageinajar.ui.reveal.Reveal
 import com.ritwikg.messageinajar.ui.reveal.rememberReveal
 import java.time.LocalDate
@@ -57,6 +59,7 @@ fun PastJarScreen(jarId: Long, onBack: () -> Unit) {
             if (unopened && entries.isNotEmpty()) {
                 item { Reveal(entries, markOpened) }
             } else {
+                if (Features.SHAKE) item { MemoryButton(entries) }
                 items(entries, key = { it.id }) { entry ->
                     HorizontalDivider()
                     EntryRow(entry)
