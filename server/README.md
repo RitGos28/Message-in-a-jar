@@ -26,7 +26,7 @@ Nightly copy: `snapshot.py` writes a consistent copy of `data/miaj.db`; copy tha
 
 ## Inactive accounts
 
-Accounts with no authenticated request for five years are deleted with their backups (checked daily via `/health`). Shared-jar data, once it exists, is excluded.
+Accounts with no authenticated request for five years are deleted with their backups (checked daily via `/health`). Shared-jar data, once it exists, is excluded. So are thrown bottles that at least one person has received: they stay even if the sender's account is purged.
 
 ## API
 
