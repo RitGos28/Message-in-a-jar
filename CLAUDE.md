@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-"Message in a Jar" — a single-module Android app (Jetpack Compose, Kotlin). Package: `com.ritwikg.messageinajar`. minSdk 26, targetSdk 36, compileSdk 37.2 (`release(37) { minorApiLevel = 2 }`).
+"Giara" (formerly "Message in a Jar"; package and code names unchanged) — a single-module Android app (Jetpack Compose, Kotlin). Package: `com.ritwikg.messageinajar`. minSdk 26, targetSdk 36, compileSdk 37.2 (`release(37) { minorApiLevel = 2 }`).
 
 Three jar types (`JarType`): **PERSONAL** (one jar per calendar year, several notes a day, each with an optional mood; sealed until Dec 21, then open and kept forever; Jan 1 starts a new sealed jar), **SHARED** and **OCEAN** (planned; need the backend — see `TODO.md`). The app is deliberately simple. The UI is being redesigned from the owner's sketches: keep in-app copy to a few words, no explanatory helper text.
 
@@ -23,7 +23,7 @@ Gradle needs JDK 17+ (AGP 9.5 / Gradle 9.9; this Mac uses Homebrew JDK 21) and a
 
 On an ExFAT drive, macOS creates `._*` files that break resource parsing: set `build.root=/some/local/path` in `local.properties` to move all build output off the drive (the APK then lands under that path, not `app/build`).
 
-Debug builds use the app ID suffix `.debug` ("Jar (debug)", red DEBUG icon) so they install beside the Play build.
+Debug builds use the app ID suffix `.debug` ("Giara (debug)", red DEBUG icon) so they install beside the Play build.
 
 Run a single unit test class:
 ```bash
