@@ -22,8 +22,10 @@ import threading
 import time
 from collections import defaultdict, deque
 from contextlib import contextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 DB_PATH = os.environ.get("MIAJ_DB", "/data/miaj.db")
@@ -168,6 +170,11 @@ class PasswordLogin(BaseModel):
 def health():
     db().execute("SELECT 1")
     return {"ok": True}
+
+
+@app.get("/docs/policy")
+def privacy_policy():
+    return FileResponse(Path(__file__).with_name("policy.html"), media_type="text/html")
 
 
 @app.post("/v1/accounts", status_code=201)

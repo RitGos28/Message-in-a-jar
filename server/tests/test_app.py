@@ -129,3 +129,14 @@ def test_server_never_stores_raw_keys(client, account):
     key = base64.urlsafe_b64decode(h["Authorization"][7:] + "==")
     stored = server.db().execute("SELECT auth_hash FROM accounts WHERE id = ?", (aid,)).fetchone()[0]
     assert stored == hashlib.sha256(key).digest() and stored != key
+
+
+def test_privacy_policy_page():
+    from fastapi.testclient import TestClient
+
+    import app as server
+
+    res = TestClient(server.app).get("/docs/policy")
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/html")
+    assert "Giara" in res.text

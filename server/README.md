@@ -20,6 +20,10 @@ Public route (owner only): Cloudflare tunnel on <tunnel-host>, `giara.etimio.com
 
 Nightly copy: `snapshot.py` writes a consistent copy of `data/miaj.db`; copy that off the box (<tunnel-host>).
 
+## Privacy policy
+
+`policy.html` is served at `/docs/policy`. A stopgap until it moves to static hosting.
+
 ## API
 
 All binary values are base64url without padding. `{id}` is 16 chars of `a-z2-7`, derived on the phone.
