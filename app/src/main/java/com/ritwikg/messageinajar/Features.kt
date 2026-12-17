@@ -10,4 +10,5 @@ object Features {
     const val UPDATE_PROMPT = true // 1.15
     const val PING = true        // 1.16
     const val STREAK = true      // 1.17
+    const val REVEAL = true // 1.18
 }

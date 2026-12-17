@@ -36,6 +36,8 @@ import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.data.Entry
 import com.ritwikg.messageinajar.data.PastJar
 import com.ritwikg.messageinajar.ui.moodLabel
+import com.ritwikg.messageinajar.ui.reveal.Reveal
+import com.ritwikg.messageinajar.ui.reveal.rememberReveal
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -104,6 +106,8 @@ private fun SealedJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> U
 
 @Composable
 private fun OpenJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> Unit, modifier: Modifier) {
+    val (unopened, markOpened) = rememberReveal(s.year)
+    val ritual = unopened && s.revealed.isNotEmpty()
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(24.dp),
@@ -118,9 +122,13 @@ private fun OpenJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> Uni
                 Button(onClick = onWrite) { Text("Write") }
             }
         }
-        items(s.revealed, key = { it.id }) { entry ->
-            HorizontalDivider()
-            EntryRow(entry)
+        if (ritual) {
+            item { Reveal(s.revealed, markOpened) }
+        } else {
+            items(s.revealed, key = { it.id }) { entry ->
+                HorizontalDivider()
+                EntryRow(entry)
+            }
         }
         pastJars(s.pastJars, onOpenPast)
     }

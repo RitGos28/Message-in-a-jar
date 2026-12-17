@@ -25,6 +25,8 @@ import com.ritwikg.messageinajar.MessageInAJarApp
 import com.ritwikg.messageinajar.data.Jar
 import com.ritwikg.messageinajar.time.JarCalendar
 import com.ritwikg.messageinajar.ui.home.EntryRow
+import com.ritwikg.messageinajar.ui.reveal.Reveal
+import com.ritwikg.messageinajar.ui.reveal.rememberReveal
 import java.time.LocalDate
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -38,6 +40,7 @@ fun PastJarScreen(jarId: Long, onBack: () -> Unit) {
     val open = jar?.let { JarCalendar.isOpen(it.opensOn, LocalDate.now()) } == true
     val entries by remember(jarId, open) { if (open) repo.entries(jarId) else emptyFlow() }
         .collectAsState(initial = emptyList())
+    val (unopened, markOpened) = rememberReveal(jar?.year ?: 0)
 
     Scaffold(
         topBar = {
@@ -51,9 +54,13 @@ fun PastJarScreen(jarId: Long, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(24.dp),
         ) {
-            items(entries, key = { it.id }) { entry ->
-                HorizontalDivider()
-                EntryRow(entry)
+            if (unopened && entries.isNotEmpty()) {
+                item { Reveal(entries, markOpened) }
+            } else {
+                items(entries, key = { it.id }) { entry ->
+                    HorizontalDivider()
+                    EntryRow(entry)
+                }
             }
         }
     }
