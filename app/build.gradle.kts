@@ -17,8 +17,8 @@ android {
         applicationId = "com.ritwikg.messageinajar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.18"
+        versionCode = 22
+        versionName = "1.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BACKUP_URL", "\"https://giara.etimio.com\"")

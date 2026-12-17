@@ -11,4 +11,5 @@ object Features {
     const val PING = true        // 1.16
     const val STREAK = true      // 1.17
     const val REVEAL = true // 1.18
+    const val BADGES = true // 1.19
 }

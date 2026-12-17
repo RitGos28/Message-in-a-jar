@@ -140,6 +140,7 @@ fun SettingsScreen(
                 ) { Text("Reminder time") }
             }
             SwitchRow("Daily prompts", s.dailyPrompts, vm::setDailyPrompts)
+            if (Features.BADGES) BadgesRow()
             if (Features.BACKUP) {
                 HorizontalDivider()
                 BackupSection(say = { msg -> scope.launch { snackbar.showSnackbar(msg) } })

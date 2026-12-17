@@ -19,5 +19,18 @@ object Streak {
         return count
     }
 
+    /** The longest run of weeks there has ever been. */
+    fun longest(days: Collection<LocalDate>): Int {
+        var best = 0
+        var run = 0
+        var previous: LocalDate? = null
+        for (week in days.map(::monday).distinct().sorted()) {
+            run = if (previous?.plusWeeks(1) == week) run + 1 else 1
+            best = maxOf(best, run)
+            previous = week
+        }
+        return best
+    }
+
     private fun monday(day: LocalDate) = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 }
