@@ -177,6 +177,11 @@ def privacy_policy():
     return FileResponse(Path(__file__).with_name("policy.html"), media_type="text/html")
 
 
+@app.get("/docs/delete")
+def delete_data_page():
+    return FileResponse(Path(__file__).with_name("delete.html"), media_type="text/html")
+
+
 @app.post("/v1/accounts", status_code=201)
 def create_account(body: NewAccount, request: Request):
     limiter.check(f"create:{client_ip(request)}", limit=10, window_s=86400)

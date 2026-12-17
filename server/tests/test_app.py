@@ -140,3 +140,7 @@ def test_privacy_policy_page():
     assert res.status_code == 200
     assert res.headers["content-type"].startswith("text/html")
     assert "Giara" in res.text
+
+    res = TestClient(server.app).get("/docs/delete")
+    assert res.status_code == 200
+    assert "account ID" in res.text

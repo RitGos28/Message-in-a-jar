@@ -22,7 +22,7 @@ Nightly copy: `snapshot.py` writes a consistent copy of `data/miaj.db`; copy tha
 
 ## Privacy policy
 
-`policy.html` is served at `/docs/policy`. A stopgap until it moves to static hosting.
+`policy.html` is served at `/docs/policy` and `delete.html` (account deletion requests) at `/docs/delete`. A stopgap until it moves to static hosting.
 
 ## API
 
