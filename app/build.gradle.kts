@@ -75,6 +75,7 @@ dependencies {
     implementation(libs.androidx.graphics.path)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.play.services.blockstore)
+    implementation(libs.play.app.update)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

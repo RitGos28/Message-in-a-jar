@@ -7,6 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.ritwikg.messageinajar.data.JarRepository
+import com.ritwikg.messageinajar.update.AppUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,7 @@ class BackupManager(
         class WrongPassword : Failure("wrong password")
         class TooManyTries : Failure("too many tries")
         class NoBackupFound : Failure("no backup")
+        class Offline : Failure("offline until updated")
     }
 
     private val _status = MutableStateFlow(readStatus())
@@ -41,6 +43,7 @@ class BackupManager(
 
     /** Turns backup on: new recovery code, new account, first upload. Returns the code to show once. */
     suspend fun enable(): String = lock.withLock {
+        requireOnline()
         withContext(Dispatchers.IO) {
             var code: ByteArray
             do {
@@ -54,11 +57,13 @@ class BackupManager(
 
     /** Uploads now (merging in anything another phone added first). */
     suspend fun syncNow() = lock.withLock {
+        requireOnline()
         withContext(Dispatchers.IO) { syncLocked(codes.loadLocal() ?: return@withContext) }
     }
 
     /** Restores with a typed or Block Store code; returns how many notes were added. */
     suspend fun restore(code: ByteArray): Int = lock.withLock {
+        requireOnline()
         withContext(Dispatchers.IO) {
             val keys = BackupCrypto.keys(code)
             val blob = try {
@@ -131,6 +136,11 @@ class BackupManager(
     suspend fun codeFromPreviousPhone(): ByteArray? = if (codes.hasLocal()) null else codes.loadFromBlockStore()
 
     // ---- internals ----
+
+    /** Deleting a backup and password changes still work offline; only notes stop moving. */
+    private fun requireOnline() {
+        if (AppUpdate.isOffline(app)) throw Failure.Offline()
+    }
 
     private suspend fun remember(code: ByteArray) {
         codes.saveLocal(code)

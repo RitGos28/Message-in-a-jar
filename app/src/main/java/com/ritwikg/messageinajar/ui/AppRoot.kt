@@ -29,6 +29,8 @@ import com.ritwikg.messageinajar.notify.Notifications
 import com.ritwikg.messageinajar.ui.home.HomeScreen
 import com.ritwikg.messageinajar.ui.past.PastJarScreen
 import com.ritwikg.messageinajar.ui.settings.SettingsScreen
+import com.ritwikg.messageinajar.ui.update.UpdateScreen
+import com.ritwikg.messageinajar.update.AppUpdate
 import com.ritwikg.messageinajar.ui.write.WriteScreen
 import kotlinx.coroutines.launch
 
@@ -93,6 +95,22 @@ fun AppRoot() {
             },
             dismissButton = { if (!restoring) TextButton(onClick = { previousCode = null }) { Text("Not now") } },
         )
+    }
+
+    var newVersion by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        if (Features.UPDATE_PROMPT) AppUpdate.check(context) { newVersion = it }
+    }
+    // Only over Home, so a note being written is never swapped out.
+    if (newVersion > 0 && screen == Screen.Home) {
+        UpdateScreen(
+            onUpdate = { AppUpdate.openStore(context) },
+            onStayOffline = {
+                AppUpdate.stayOffline(context, newVersion)
+                newVersion = 0
+            },
+        )
+        return
     }
 
     BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }

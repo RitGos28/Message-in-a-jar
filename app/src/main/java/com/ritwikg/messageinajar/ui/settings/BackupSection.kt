@@ -117,6 +117,7 @@ class BackupViewModel(private val backup: BackupManager) : ViewModel() {
             is BackupManager.Failure.WrongPassword -> "Wrong ID or password"
             is BackupManager.Failure.TooManyTries -> "Too many tries. Try in an hour"
             is BackupManager.Failure.NoBackupFound -> "No backup found"
+            is BackupManager.Failure.Offline -> "Update to back up"
             is IOException -> "Couldn't reach the server"
             else -> "Something went wrong"
         }
