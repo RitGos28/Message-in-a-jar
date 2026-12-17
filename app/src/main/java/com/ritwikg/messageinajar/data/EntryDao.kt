@@ -11,6 +11,10 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE jarId = :jarId ORDER BY day ASC, createdAt ASC")
     fun entries(jarId: Long): Flow<List<Entry>>
 
+    /** Days with a note in any personal jar, so a streak carries over New Year. */
+    @Query("SELECT DISTINCT e.day FROM entries e JOIN jars j ON e.jarId = j.id WHERE j.type = 'PERSONAL'")
+    fun personalDays(): Flow<List<LocalDate>>
+
     @Query("SELECT COUNT(*) FROM entries WHERE jarId = :jarId")
     fun count(jarId: Long): Flow<Int>
 

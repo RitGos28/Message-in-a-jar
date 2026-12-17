@@ -30,6 +30,8 @@ class JarRepository(db: AppDatabase) {
 
     fun entries(jarId: Long): Flow<List<Entry>> = entryDao.entries(jarId)
 
+    fun personalDays(): Flow<List<LocalDate>> = entryDao.personalDays()
+
     fun entryCount(jarId: Long): Flow<Int> = entryDao.count(jarId)
 
     /** Adds a note. Several a day are allowed. */

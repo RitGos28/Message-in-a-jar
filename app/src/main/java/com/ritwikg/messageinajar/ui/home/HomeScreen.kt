@@ -89,6 +89,7 @@ private fun SealedJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> U
                 Text("Day ${s.dayOfYear}", style = MaterialTheme.typography.headlineMedium)
                 Text(daysText(s.daysUntilOpen), style = MaterialTheme.typography.bodyLarge)
                 Text(notesText(s.noteCount), style = MaterialTheme.typography.bodyLarge)
+                if (s.streakWeeks > 0) Text("${s.streakWeeks}-week streak", style = MaterialTheme.typography.bodyLarge)
                 s.prompt?.let {
                     Spacer(Modifier.height(12.dp))
                     Text(it, style = MaterialTheme.typography.titleMedium)
@@ -112,6 +113,7 @@ private fun OpenJar(s: HomeState, onWrite: () -> Unit, onOpenPast: (Long) -> Uni
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Open", style = MaterialTheme.typography.headlineMedium)
                 Text(notesText(s.noteCount), style = MaterialTheme.typography.bodyLarge)
+                if (s.streakWeeks > 0) Text("${s.streakWeeks}-week streak", style = MaterialTheme.typography.bodyLarge)
                 s.prompt?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                 Button(onClick = onWrite) { Text("Write") }
             }

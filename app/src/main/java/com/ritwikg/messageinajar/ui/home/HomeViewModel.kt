@@ -12,6 +12,7 @@ import com.ritwikg.messageinajar.data.PastJar
 import com.ritwikg.messageinajar.data.JarRepository
 import com.ritwikg.messageinajar.settings.SettingsRepository
 import com.ritwikg.messageinajar.time.JarCalendar
+import com.ritwikg.messageinajar.time.Streak
 import com.ritwikg.messageinajar.ui.Prompts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,8 @@ data class HomeState(
     val daysUntilOpen: Long,
     val noteCount: Int,
     val hasToday: Boolean,
+    /** Weeks in a row with a note; 0 hides it. */
+    val streakWeeks: Int,
     val prompt: String?,
     val pastJars: List<PastJar>,
     /** Only populated while the jar is open. Never exposed while sealed. */
@@ -49,7 +52,7 @@ class HomeViewModel(
         .flatMapLatest { day ->
             flow { emit(jars.personalJar(day.year)) }
                 .flatMapLatest { jar ->
-                    combine(jars.entries(jar.id), settings.settings, jars.pastJars(day.year)) { entries, s, past ->
+                    combine(jars.entries(jar.id), settings.settings, jars.pastJars(day.year), jars.personalDays()) { entries, s, past, days ->
                         val open = JarCalendar.isOpen(day)
                         HomeState(
                             today = day,
@@ -59,6 +62,7 @@ class HomeViewModel(
                             daysUntilOpen = JarCalendar.daysUntilOpen(day),
                             noteCount = entries.size,
                             hasToday = entries.any { it.day == day },
+                            streakWeeks = if (Features.STREAK) Streak.weeks(days, day) else 0,
                             prompt = if (Features.PROMPTS && s.dailyPrompts) Prompts.forDay(day) else null,
                             pastJars = past,
                             revealed = if (open) entries else emptyList(),
