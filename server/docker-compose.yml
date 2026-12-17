@@ -1,5 +1,5 @@
 # Runs on <server-host>. Reached only through the Cloudflare tunnel on <tunnel-host>:
-#   messageinajar.etimio.com -> http://<server-tailscale-ip>:8097 (<server-host> over Tailscale)
+#   giara.etimio.com -> http://<server-tailscale-ip>:8097 (<server-host> over Tailscale)
 name: messageinajar
 services:
   api:

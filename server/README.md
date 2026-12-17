@@ -16,7 +16,7 @@ docker compose up -d --build
 curl http://<server-tailscale-ip>:8097/health
 ```
 
-Public route (owner only): Cloudflare tunnel on <tunnel-host>, `messageinajar.etimio.com` → `http://<server-tailscale-ip>:8097`.
+Public route (owner only): Cloudflare tunnel on <tunnel-host>, `giara.etimio.com` → `http://<server-tailscale-ip>:8097`.
 
 Nightly copy: `snapshot.py` writes a consistent copy of `data/miaj.db`; copy that off the box (<tunnel-host>).
 

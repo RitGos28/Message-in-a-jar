@@ -21,7 +21,7 @@ android {
         versionName = "1.13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "BACKUP_URL", "\"https://messageinajar.etimio.com\"")
+        buildConfigField("String", "BACKUP_URL", "\"https://giara.etimio.com\"")
     }
 
     buildTypes {
