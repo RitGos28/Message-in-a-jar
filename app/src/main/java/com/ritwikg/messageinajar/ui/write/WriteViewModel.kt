@@ -1,5 +1,6 @@
 package com.ritwikg.messageinajar.ui.write
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -40,6 +41,7 @@ class WriteViewModel(
 
     private val _state = MutableStateFlow(WriteState(LocalDate.now()))
     val state: StateFlow<WriteState> = _state.asStateFlow()
+    private val timer = WritingTimer()
 
     /** Today's prompt, the same one Home shows; null when prompts are off. */
     val prompt: StateFlow<String?> =
@@ -50,9 +52,15 @@ class WriteViewModel(
     /** Starts a fresh note. Called each time the Write screen is entered. */
     fun reset() {
         _state.value = WriteState(LocalDate.now())
+        timer.reset()
     }
 
-    fun setText(text: String) = _state.update { it.copy(text = text.take(MAX_NOTE_LENGTH)) }
+    fun setText(text: String) {
+        timer.typed(SystemClock.elapsedRealtime())
+        _state.update { it.copy(text = text.take(MAX_NOTE_LENGTH)) }
+    }
+
+    fun pauseWriting() = timer.pause()
 
     fun setMood(mood: Mood?) = _state.update { it.copy(mood = mood) }
 
@@ -63,7 +71,8 @@ class WriteViewModel(
         viewModelScope.launch {
             try {
                 val jar = jars.personalJar(s.day.year)
-                jars.addNote(jar.id, s.day, s.text.trim(), s.mood)
+                jars.addNote(jar.id, s.day, s.text.trim(), s.mood, timer.total)
+                timer.reset()
                 _state.value = WriteState(LocalDate.now())
                 onSaved()
             } finally {

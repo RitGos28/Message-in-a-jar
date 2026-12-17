@@ -36,6 +36,7 @@ All binary values are base64url without padding. `{id}` is 16 chars of `a-z2-7`,
 |---|---|---|---|
 | POST | /v1/accounts | – | `{id, auth}`; 10 per IP per day |
 | DELETE | /v1/accounts/{id} | Bearer | deletes the account and its backup |
+| POST | /v1/accounts/{id}/ping | Bearer | `{"status": "received"}` |
 | PUT | /v1/accounts/{id}/backup | Bearer | body = encrypted blob ≤ 8 MB; `If-Match: "<version>"`, 409 if another phone wrote first |
 | GET | /v1/accounts/{id}/backup | Bearer | blob, `ETag: "<version>"` |
 | PUT | /v1/accounts/{id}/password | Bearer | `{salt, iterations, auth, wrapped}` |

@@ -8,4 +8,5 @@ object Features {
     const val BACKUP = true      // 1.14
     const val FEEDBACK = true    // 1.15
     const val UPDATE_PROMPT = true // 1.15
+    const val PING = true        // 1.16
 }

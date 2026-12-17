@@ -61,6 +61,11 @@ class BackupManager(
         withContext(Dispatchers.IO) { syncLocked(codes.loadLocal() ?: return@withContext) }
     }
 
+    /** One ping with this phone's account ID; false if there is no reply. */
+    suspend fun ping(): Boolean = withContext(Dispatchers.IO) {
+        codes.loadLocal()?.let { api.ping(BackupCrypto.keys(it)) } ?: false
+    }
+
     /** Restores with a typed or Block Store code; returns how many notes were added. */
     suspend fun restore(code: ByteArray): Int = lock.withLock {
         requireOnline()

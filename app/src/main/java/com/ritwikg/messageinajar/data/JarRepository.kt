@@ -33,10 +33,12 @@ class JarRepository(db: AppDatabase) {
     fun entryCount(jarId: Long): Flow<Int> = entryDao.count(jarId)
 
     /** Adds a note. Several a day are allowed. */
-    suspend fun addNote(jarId: Long, day: LocalDate, text: String, mood: Mood? = null) {
+    suspend fun addNote(jarId: Long, day: LocalDate, text: String, mood: Mood? = null, writingMillis: Long = 0) {
         if (text.isBlank()) return
         val now = System.currentTimeMillis()
-        entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = now, updatedAt = now))
+        entryDao.insert(
+            Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = now, updatedAt = now, writingMillis = writingMillis)
+        )
     }
 
     /**
@@ -51,9 +53,12 @@ class JarRepository(db: AppDatabase) {
         createdAt: Long,
         mood: Mood? = null,
         updatedAt: Long = createdAt,
+        writingMillis: Long = 0,
     ): Boolean {
         if (text.isBlank() || entryDao.existsAt(jarId, createdAt)) return false
-        entryDao.insert(Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = createdAt, updatedAt = updatedAt))
+        entryDao.insert(
+            Entry(jarId = jarId, day = day, text = text, mood = mood, createdAt = createdAt, updatedAt = updatedAt, writingMillis = writingMillis)
+        )
         return true
     }
 

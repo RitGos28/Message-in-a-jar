@@ -38,6 +38,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.ritwikg.messageinajar.Features
 import com.ritwikg.messageinajar.MessageInAJarApp
 import com.ritwikg.messageinajar.backup.BackupCrypto
 import com.ritwikg.messageinajar.backup.BackupManager
@@ -158,6 +159,7 @@ fun BackupSection(
             supportingContent = { Text(status.lastBackup?.let { "Last: " + DateUtils.getRelativeTimeSpanString(it) } ?: "Not yet") },
             modifier = Modifier.clickable(enabled = !busy) { vm.syncNow(say) },
         ) { Text("Back up now") }
+        if (Features.PING) PingRow(say)
         ListItem(modifier = Modifier.clickable { dialog = BackupDialog.Code }) { Text("Recovery code") }
         ListItem(
             supportingContent = { Text(if (status.hasPassword) "On" else "Off") },

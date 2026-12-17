@@ -22,6 +22,7 @@ class BackupApi(private val baseUrl: String = BASE_URL) {
     @Serializable data class PasswordParams(val salt: String, val iterations: Int)
     @Serializable private data class LoginBody(val auth: String)
     @Serializable private data class LoginReply(val wrapped: String)
+    @Serializable private data class PingReply(val status: String)
 
     /** Returns false if the account already exists (e.g. backup turned off and on again). */
     suspend fun createAccount(keys: BackupCrypto.Keys): Boolean {
@@ -31,6 +32,16 @@ class BackupApi(private val baseUrl: String = BASE_URL) {
             409 -> false
             else -> throw HttpException(r.code)
         }
+    }
+
+    /** True only if the server answers "received" for this account. */
+    suspend fun ping(keys: BackupCrypto.Keys): Boolean = try {
+        val r = call("POST", "/v1/accounts/${keys.accountId}/ping", auth = keys, timeoutMillis = 5_000)
+        r.code == 200 && format.decodeFromString(PingReply.serializer(), String(r.body)).status == "received"
+    } catch (e: IOException) {
+        false
+    } catch (e: kotlinx.serialization.SerializationException) {
+        false
     }
 
     suspend fun deleteAccount(keys: BackupCrypto.Keys) {
@@ -106,12 +117,13 @@ class BackupApi(private val baseUrl: String = BASE_URL) {
         contentType: String = "application/json",
         auth: BackupCrypto.Keys? = null,
         headers: Map<String, String> = emptyMap(),
+        timeoutMillis: Int? = null,
     ): Reply = withContext(Dispatchers.IO) {
         val conn = URL(baseUrl + path).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
-            conn.connectTimeout = 15_000
-            conn.readTimeout = 30_000
+            conn.connectTimeout = timeoutMillis ?: 15_000
+            conn.readTimeout = timeoutMillis ?: 30_000
             conn.setRequestProperty("Accept", "application/json, application/octet-stream")
             auth?.let { conn.setRequestProperty("Authorization", "Bearer ${b64(it.authKey)}") }
             headers.forEach { (k, v) -> conn.setRequestProperty(k, v) }

@@ -182,3 +182,11 @@ def test_old_database_gains_last_seen(tmp_path, monkeypatch):
     old.close()
     monkeypatch.setattr(server, "DB_PATH", path)
     assert server.db().execute("SELECT last_seen FROM accounts").fetchone()[0] == 200
+
+
+def test_ping(client, account):
+    aid, h = account
+    r = client.post(f"/v1/accounts/{aid}/ping", headers=h)
+    assert r.status_code == 200 and r.json() == {"status": "received"}
+    assert client.post(f"/v1/accounts/{aid}/ping").status_code == 401
+    assert client.post(f"/v1/accounts/{new_id()}/ping", headers=h).status_code == 401

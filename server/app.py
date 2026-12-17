@@ -225,6 +225,13 @@ def create_account(body: NewAccount, request: Request):
     return {"id": body.id}
 
 
+@app.post("/v1/accounts/{account_id}/ping")
+def ping(account_id: str, authorization: str | None = Header(None)):
+    require_auth(account_id, authorization)
+    limiter.check(f"ping:{account_id}", limit=30, window_s=600)
+    return {"status": "received"}
+
+
 @app.delete("/v1/accounts/{account_id}", status_code=204)
 def delete_account(account_id: str, authorization: str | None = Header(None)):
     require_auth(account_id, authorization)

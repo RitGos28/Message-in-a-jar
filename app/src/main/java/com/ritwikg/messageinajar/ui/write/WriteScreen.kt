@@ -30,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ritwikg.messageinajar.Features
@@ -54,6 +56,7 @@ fun WriteScreen(
             started = true
         }
     }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.pauseWriting() }
     val state by vm.state.collectAsStateWithLifecycle()
     val prompt by vm.prompt.collectAsStateWithLifecycle()
 

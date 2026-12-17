@@ -20,6 +20,7 @@ data class BackupPayload(val v: Int = 1, val notes: List<Note>) {
         val mood: String? = null,
         val createdAt: Long,
         val updatedAt: Long = createdAt,
+        val writingMillis: Long = 0,
     )
 
     fun toBytes(): ByteArray {
@@ -35,7 +36,7 @@ data class BackupPayload(val v: Int = 1, val notes: List<Note>) {
             json.decodeFromString(serializer(), GZIPInputStream(bytes.inputStream()).use { String(it.readBytes()) })
 
         fun of(entries: List<Entry>) = BackupPayload(
-            notes = entries.map { Note(it.day.toString(), it.text, it.mood?.name, it.createdAt, it.updatedAt) },
+            notes = entries.map { Note(it.day.toString(), it.text, it.mood?.name, it.createdAt, it.updatedAt, it.writingMillis) },
         )
     }
 }
@@ -47,7 +48,7 @@ suspend fun JarRepository.merge(payload: BackupPayload): Int {
         val day = runCatching { LocalDate.parse(n.day) }.getOrNull() ?: continue
         val mood = n.mood?.let { name -> Mood.entries.firstOrNull { it.name == name } }
         val jar = personalJar(day.year)
-        if (importNote(jar.id, day, n.text, n.createdAt, mood, n.updatedAt)) added++
+        if (importNote(jar.id, day, n.text, n.createdAt, mood, n.updatedAt, n.writingMillis)) added++
     }
     return added
 }
